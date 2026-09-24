@@ -257,3 +257,58 @@ $env:JAVA_HOME='C:\Program Files\Java\jdk-21'
 
 **未覆盖的**：这只能证明 mixin **能挂上**；具体行为（动画是否播、抖动是否可见）
 仍需真机验证。
+
+
+---
+
+## 十一、发现并修复一个潜在 bug（AIR 污染）
+
+### 问题
+
+上游的写法是：
+
+    Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(def.getItem()));
+    if (item != null) { init_ItemList.add(item); }     // ← 1.21.1 上【恒为真】
+
+原因：BuiltInRegistries.ITEM 是 **DefaultedRegistry** ——
+对未知 id **返回 Items.AIR 而不是 
+ull**。
+（实测：javap 确认字段类型是 DefaultedRegistry<Item>。）
+
+所以任何解析不到的 id 都会以 **AIR** 的身份混进 init_ItemList。
+
+### 后果（可触发）
+
+消费侧全是 init_ItemList.contains(stack.getItem())
+（GameplayEvents / InputEvents / PunchyConfigMixin），
+而**空手时 getMainHandItem().getItem() 就是 Items.AIR**
+⇒ **空手右键 / 按 U 也会触发吃饭动画**。
+
+### 实测当前是否中招
+
+写了 	ools/verify_definitions.py，把 18 个定义里的物品 id
+逐个到实际安装的 kaleidoscope_cookery-1.4.1.1 里核对：
+
+    18 个定义全部命中，0 个缺失
+
+⇒ **当前整合包配置下不会触发**（因为 Kaleidoscope 装着且版本匹配）。
+但**换 Kaleidoscope 版本**或**未装**时（定义全部解析失败）就会中招。
+
+### 修法（两层，已实施并字节码验证）
+
+**第一层 —— 数据源过滤**（FoodDefinitionManager）：
+
+    boolean valid = BuiltInRegistries.ITEM.getOptional(itemId).isPresent()
+            && item != Items.AIR;
+    if (valid) { init_ItemIdList.add(...); init_ItemList.add(item); }
+
+**第二层 —— 消费侧加固**（4 处）：所有 contains(...) 前加 !stack.isEmpty()。
+
+**字节码验证**（remap 后名字变了，但语义可查）：
+
+    method_17966 (ResourceLocation)Optional  = Registry.getOptional   ← 第一层新增 ✅
+    method_7960  ()Z                          = ItemStack.isEmpty      ← 第二层新增 ✅
+
+（FoodDefinitionManager 的 pply 里同时能看到
+method_10223=get 与 method_17966=getOptional 两次调用，
+证明双层判断都编译进去了。）
