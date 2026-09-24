@@ -312,3 +312,30 @@ ull**。
 （FoodDefinitionManager 的 pply 里同时能看到
 method_10223=get 与 method_17966=getOptional 两次调用，
 证明双层判断都编译进去了。）
+
+
+---
+
+## 十二、修复命令重复注册
+
+### 问题
+
+CommandEvents.register() 原本放在 ClientPlayConnectionEvents.JOIN 回调里 ——
+&#34;每次进入世界注册一次&#34;。但 CommandRegistrationCallback.EVENT 是**全局事件**，
+对同一事件反复 
+egister 会把监听器越堆越多：
+**进出几次世界后，同一条 /immeat 命令被注册多遍**，
+可能触发 Brigadier 的重复节点异常，或让命令执行多次。
+
+### 修法（两层）
+
+1. **移到 onInitializeClient() 里只调一次**
+   —— 该回调本身由服务端 dispatcher 重建时自动触发，不需要我们按世界注册。
+2. **CommandEvents.register() 加幂等闸 + synchronized**
+   —— private static boolean registered，重复调用直接返回。
+
+### 字节码验证
+
+    private static boolean registered;                    ← 幂等闸 ✅
+    public static synchronized void register();           ← 加锁 ✅
+    ClientSetup 字节码里 CommandEvents 引用：1 处         ← 不再在 JOIN 回调内 ✅
