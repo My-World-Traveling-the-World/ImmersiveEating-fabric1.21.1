@@ -2,6 +2,7 @@ package io.github.memorytoame.immersiveeating.fabric.mixin;
 
 import io.github.memorytoame.immersiveeating.fabric.client.CameraShake;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,27 +16,46 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  *
  * <h2>为什么需要这个 mixin</h2>
  * 上游（NeoForge）用 {@code ViewportEvent.ComputeCameraAngles} 事件直接改
- * yaw/pitch/roll。<b>Fabric 没有对应事件</b>（Fabric API 不提供相机角度钩子），
- * 所以改为在 {@code Camera.setup(...)} 的 TAIL 处直接改 {@code rotation} 四元数。
+ * yaw/pitch/roll。<b>Fabric 没有对应事件</b>，所以改为在
+ * {@code Camera.setup(...)} 的 TAIL 处直接改相机旋转。
  *
- * <h2>实现要点</h2>
- * <ul>
- *   <li>1.21.1 的 {@code Camera} 只有 {@code setRotation(yaw, pitch)}
- *       与一个 {@code rotation} 四元数字段，<b>没有独立的 roll 通道</b>。</li>
- *   <li>yaw/pitch 用 {@code Mth.lerp} 插值后直接叠加到原角度上
- *       （等价于上游的 {@code event.setYaw(getYaw() + interpYaw)}）。</li>
- *   <li>roll 在 {@code setup} 之后绕**视线方向**（相机局部 +Z）旋转，
- *       视觉上等价于上游的 roll 偏移。</li>
- * </ul>
+ * <h2>⚠️ 曾经踩过的坑：单位</h2>
+ * 第一版实现是「从 {@code rotation} 四元数反解出 euler，再加偏移写回」，
+ * 结果**视角完全转不动、前进变成斜着走**。原因是**单位不一致**：
  *
- * <p>{@code require = 0}：上游的 {@code Camera.setup} 签名若变化，
- * 静默失效而不是崩游戏 —— 抖动是装饰性效果，不该拖垮渲染。</p>
+ * <pre>
+ *   Camera.setRotation(yaw, pitch)   ← 收【度】
+ *       ↓ 内部实现
+ *   rotation.rotationYXZ(π - yRot * 0.017453292f, -xRot * 0.017453292f, 0)
+ *                            ^^^^^^^^^^^^^ 这是度→弧度的换算
+ *
+ *   Quaternionf.getEulerAnglesYXZ(v) ← 返回【弧度】
+ * </pre>
+ *
+ * 把弧度值（≈±1.57）当成度喂给 {@code setRotation}，相机就被拉回到接近 0°
+ * —— 表现为"视角锁死"。而玩家的**移动方向**是按玩家自己的 yaw 算的，
+ * 相机朝向与之一致，但由于相机被锁死，视觉上就变成"前进斜着走"。
+ *
+ * <b>修法</b>：直接用 {@code getYRot()}/{@code getXRot()}（它们返回的就是度，
+ * 与 {@code setRotation} 同一单位），不要经过四元数。
+ *
+ * <h2>roll 的处理</h2>
+ * 1.21.1 的 {@code Camera} 只有 {@code setRotation(yaw, pitch)}，
+ * <b>没有独立的 roll 通道</b>（上游的 {@code ComputeCameraAngles} 有 {@code setRoll}）。
+ * 这里通过绕相机局部 +Z 轴旋转 {@code rotation} 四元数来等效实现，
+ * 并且是**在 setRotation 重建四元数之后**再叠加，顺序不能反。
  */
 @Mixin(Camera.class)
 public abstract class CameraShakeMixin {
 
     @Shadow
     protected abstract void setRotation(float yaw, float pitch);
+
+    @Shadow
+    public abstract float getYRot();
+
+    @Shadow
+    public abstract float getXRot();
 
     @Shadow
     public abstract org.joml.Quaternionf rotation();
@@ -47,7 +67,7 @@ public abstract class CameraShakeMixin {
             return;
         }
         // 只改第一人称（与上游 onComputeCameraAngles 的判据一致）
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
             return;
         }
@@ -56,12 +76,12 @@ public abstract class CameraShakeMixin {
         float dp = CameraShake.interpPitch(partialTick);
         float dr = CameraShake.interpRoll(partialTick);
 
-        // 读当前朝向：从四元数反解 yaw/pitch，加上偏移后写回。
-        org.joml.Vector3f euler = new org.joml.Vector3f();
-        rotation().getEulerAnglesYXZ(euler);
-        setRotation(euler.y + dy, euler.x + dp);
+        // ★ 单位必须是【度】—— getYRot()/getXRot() 返回的就是度，
+        //   与 setRotation 一致。绝不能拿四元数反解的弧度值。
+        setRotation(getYRot() + dy, getXRot() + dp);
 
-        // roll：绕相机视线轴（局部 +Z）旋转
+        // roll：setRotation 已重建过 rotation 四元数，这里在其基础上
+        // 绕相机视线轴（局部 +Z）叠加。视觉上等价于上游的 roll 偏移。
         if (dr != 0.0F) {
             rotation().rotateZ((float) Math.toRadians(dr));
         }
