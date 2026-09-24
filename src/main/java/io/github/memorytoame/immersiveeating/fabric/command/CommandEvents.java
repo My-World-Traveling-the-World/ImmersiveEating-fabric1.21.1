@@ -21,13 +21,28 @@ import net.minecraft.network.chat.Component;
 public class CommandEvents {
 
     /**
-     * 注册命令。
+     * 幂等保护。
      *
-     * <p>从 {@code ClientSetup} 的 JOIN 回调里调用 —— 每次进入世界注册一次，
-     * 与 Fabric 的 {@code CommandRegistrationCallback} 语义一致
-     * （它在服务端 dispatcher 重建时触发）。</p>
+     * <p>{@code CommandRegistrationCallback.EVENT} 是**全局事件**：
+     * 对同一个事件反复 {@code register} 会把监听器越堆越多
+     * （进出几次世界后同一条命令被注册多遍）。
+     * 这里加一道闸，无论调用多少次都只真正注册一次。</p>
      */
-    public static void register() {
+    private static boolean registered = false;
+
+    private CommandEvents() {
+    }
+
+    /**
+     * 注册命令。由 {@code ClientSetup.onInitializeClient()} 调用一次。
+     *
+     * <p>本方法<b>幂等</b>：重复调用不会重复注册。</p>
+     */
+    public static synchronized void register() {
+        if (registered) {
+            return;
+        }
+        registered = true;
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(
                         Commands.literal("immeat")

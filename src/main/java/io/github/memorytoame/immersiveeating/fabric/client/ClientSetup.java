@@ -77,11 +77,18 @@ public class ClientSetup implements ClientModInitializer {
             FirstPersonModEvents.onClientTick(client);
         });
 
-        // ── ⑥ 进入 / 离开世界 ──
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            CameraShake.reset();
-            CommandEvents.register();
-        });
+        // ── ⑥ 命令注册 ──
+        //
+        // ⚠️ 必须在 onInitializeClient 里**只注册一次**，不能放进 JOIN 回调：
+        // CommandRegistrationCallback.EVENT 是**全局事件**，
+        // 每次 JOIN 都 register 一次会让监听器越堆越多
+        // （进出几次世界后同一条命令被注册多遍，
+        //   可能触发 Brigadier 的重复节点异常或命令执行多次）。
+        // 它由服务端 dispatcher 重建时自动触发，本身不需要我们按世界注册。
+        CommandEvents.register();
+
+        // ── ⑦ 进入 / 离开世界 ──
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> CameraShake.reset());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             CameraShake.reset();
             AnimationUtils.lockedHotbarSlot = -1;
