@@ -8,6 +8,7 @@ import io.github.memorytoame.immersiveeating.fabric.utils.AnimationUtils;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
@@ -48,16 +49,27 @@ public final class InputEvents {
      */
     public static void onClientTick(Minecraft mc) {
         if (ModKeyMappings.ANIMATION.consumeClick()) {
+            // ══════════ 诊断 ⑤：按键确实被识别 ══════════
+            // 有这行 = 按键绑定正常工作（说明 KeyBindingHelper 注册成功）；
+            // 没有这行 = 按键没注册或被别的 mod 抢了。
+            Food.LOGGER.info("[ImmersiveEating] 按下 U 键（key.food.animation 被触发）");
             if (AnimationUtils.isAnimationLocked()) {
+                Food.LOGGER.info("[ImmersiveEating] 但动画已锁定，忽略本次按键");
                 return;
             }
             if (mc.player != null) {
                 try {
                     ItemStack stack = mc.player.getMainHandItem();
+                    Food.LOGGER.info("[ImmersiveEating] 手持 {} | 在列表中={} | isEmpty={}",
+                            stack.isEmpty() ? "(空手)" : BuiltInRegistries.ITEM.getKey(stack.getItem()),
+                            !stack.isEmpty() && FoodDefinitionManager.init_ItemList.contains(stack.getItem()),
+                            stack.isEmpty());
                     if (!stack.isEmpty() && FoodDefinitionManager.init_ItemList.contains(stack.getItem())) {
                         AnimationUtils.temp = stack.copy();
                         AnimationUtils.lockedHotbarSlot = mc.player.getInventory().selected;
                         ClientPlayNetworking.send(new AnimationPacket());
+                        Food.LOGGER.info("[ImmersiveEating] 已发送 AnimationPacket，锁定栏位 {}",
+                                AnimationUtils.lockedHotbarSlot);
                     }
                 } catch (Exception exception) {
                     exception.printStackTrace();

@@ -1,5 +1,6 @@
 package io.github.memorytoame.immersiveeating.fabric.client;
 
+import io.github.memorytoame.immersiveeating.fabric.Food;
 import io.github.memorytoame.immersiveeating.fabric.additions.Empty;
 import io.github.memorytoame.immersiveeating.fabric.additions.definiton.FoodDefinitionManager;
 import io.github.memorytoame.immersiveeating.fabric.client.key.ModKeyMappings;
@@ -60,8 +61,12 @@ public class ClientSetup implements ClientModInitializer {
         );
 
         // ── ② 食物定义重载监听 ──
+        // 诊断 ③：确认监听器注册这一步有没有执行。
+        // 若日志【没有】这行，说明 onInitializeClient 压根没跑（entrypoint 配错）。
+        Food.LOGGER.info("[ImmersiveEating] ClientSetup.onInitializeClient 执行 —— 注册食物定义监听器");
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES)
                 .registerReloadListener(new FoodDefinitionManager());
+        Food.LOGGER.info("[ImmersiveEating] 食物定义监听器注册完成");
 
         // ── ③ 按键绑定 ──
         KeyBindingHelper.registerKeyBinding(ModKeyMappings.ANIMATION);

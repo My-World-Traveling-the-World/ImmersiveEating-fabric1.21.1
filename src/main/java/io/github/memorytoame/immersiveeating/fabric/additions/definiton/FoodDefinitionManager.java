@@ -51,11 +51,19 @@ public class FoodDefinitionManager extends SimpleJsonResourceReloadListener
 
     @Override
     protected void apply(Map<ResourceLocation, JsonElement> pObject, ResourceManager pResourceManager, ProfilerFiller pProfiler) {
+        // ══════════ 诊断 ①：监听器到底有没有被调用 ══════════
+        // 若日志里【完全没有】这一行，说明 apply 压根没跑
+        // （监听器没注册 / 资源路径不对），那是另一类根因。
+        // 若这行出现但 count=0，说明路径对了但没读到文件。
+        Food.LOGGER.info("[ImmersiveEating] FoodDefinitionManager.apply 被调用，读到 {} 个定义文件",
+                pObject.size());
+
         list.clear();
         soundMappings.clear();
         invisibleMappings.clear();
         init_ItemList.clear();
         init_ItemIdList.clear();
+        int invalid = 0;
         for (Map.Entry<ResourceLocation, JsonElement> entry : pObject.entrySet()) {
             FoodDefinition definition = GSON.fromJson(entry.getValue(), FoodDefinition.class);
             list.add(definition);
@@ -84,8 +92,9 @@ public class FoodDefinitionManager extends SimpleJsonResourceReloadListener
                 init_ItemIdList.add(definition.getItem());
                 init_ItemList.add(item);
             } else {
-                org.slf4j.LoggerFactory.getLogger("food")
-                        .debug("食物定义对应的物品不存在，已跳过: {}", definition.getItem());
+                invalid++;
+                Food.LOGGER.warn("[ImmersiveEating] 定义里的物品不存在，已跳过: {} (parsed={})",
+                        definition.getItem(), itemId);
             }
 
             if (definition.getSounds() != null) {
@@ -100,6 +109,14 @@ public class FoodDefinitionManager extends SimpleJsonResourceReloadListener
                 }
             }
         }
+
+        // ══════════ 诊断 ②：解析结果汇总 ══════════
+        // 这是判断"判定链是否就绪"的关键一行：
+        //   · 有效 18  → 列表正常，问题在渲染/mixin 侧
+        //   · 有效 0   → 物品查找全失败（注册表时机或 Kaleidoscope 未加载）
+        Food.LOGGER.info("[ImmersiveEating] 定义解析完成: 文件 {} 个, 解析异常 {} 个, 物品有效 {} 个"
+                        + "  → init_ItemList.size()={}",
+                pObject.size(), invalid, init_ItemList.size(), init_ItemList.size());
     }
 
     public static ResourceLocation getSound(String itemId, String keyframeName) {
