@@ -1,0 +1,6 @@
+﻿build/
+.gradle/
+logs/
+run/
+libs/
+*.txt

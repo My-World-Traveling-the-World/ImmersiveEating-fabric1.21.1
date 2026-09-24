@@ -1,0 +1,7 @@
+{
+	"item": "kaleidoscope_cookery:fondant_pie",
+	"invisible": ["threek"],
+	"sounds": {
+		"eating": "food:eat"
+	}
+}

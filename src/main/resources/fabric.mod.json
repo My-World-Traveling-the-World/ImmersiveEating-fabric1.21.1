@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "food",
+  "version": "${version}",
+  "name": "Kaleidoscope: ImmersiveEating",
+  "description": "Immersive eating: hold a Kaleidoscope dish in first person, press the key or right-click to play an eating animation with sound, camera shake and item consumption.",
+  "authors": ["XianYue"],
+  "license": "GNU GPL 3.0",
+  "icon": "assets/food/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "io.github.memorytoame.immersiveeating.fabric.Food"
+    ],
+    "client": [
+      "io.github.memorytoame.immersiveeating.fabric.client.ClientSetup"
+    ]
+  },
+  "mixins": [
+    {
+      "config": "food.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "geckolib": ">=4.8.0"
+  },
+  "suggests": {
+    "kaleidoscope_cookery": "*",
+    "punchy": "*",
+    "firstperson": "*"
+  }
+}

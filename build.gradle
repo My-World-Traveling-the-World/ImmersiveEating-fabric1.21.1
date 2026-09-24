@@ -1,0 +1,70 @@
+plugins {
+    id 'fabric-loom' version '1.16.3'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+// 本地依赖 jar 放在工程内的 libs/（纯 ASCII 路径）。
+//
+// ⚠️ 为什么不用「直接指整合包 mods 目录」：
+// 那个路径含中文（【云游四海】WAYFARING），实测 Gradle 的 fileTree
+// 对它匹配不可靠 —— compileClasspath 里**根本没有 geckolib**，
+// 表现为「程序包 software.bernie.geckolib.* 不存在」，
+// 看着像依赖写错，其实是 glob 没匹配上。
+// 所以把两个 jar 复制进 libs/ 并写明确文件名。
+def libsDir = file('libs')
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // ── GeckoLib ──
+    // 上游（NeoForge）是 implementation "software.bernie.geckolib:geckolib-neoforge-..."
+    // 这里换成本地的 geckolib-fabric jar。
+    //
+    // ⚠️ 必须 modCompileOnly，不能 compileOnly：
+    // geckolib-fabric 是**已 remap 的产物**，内部引用 intermediary 名
+    // （实测 GeoItem 内是 class_1799 / class_9326 这类）。
+    // 用 compileOnly 时 Loom 不给它 remap，javac 看到 class_xxx 无法对应
+    // 官方名的类，于是报「程序包不存在」—— 像依赖没加，其实是命名空间错配。
+    modCompileOnly files("${libsDir}/geckolib-fabric-1.21.1-4.8.4.jar")
+    modLocalRuntime files("${libsDir}/geckolib-fabric-1.21.1-4.8.4.jar")
+
+    // ── Punchy ──
+    // PunchyConfigMixin 用字符串 targets 指向 punchy.config.PunchyConfig，
+    // 严格说编译不依赖它。加进来是为了核对 isModEnabled()Z 的签名
+    // （已实测 public static boolean isModEnabled()）。
+    // Punchy 是 ARR 闭源 mod、不在任何 maven 上，只能取本地 jar。
+    modCompileOnly files("${libsDir}/punchy-2.7d-fabric-1.21.1.jar")
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    // 移植期先关告警，避免淹没真错误；并放开 javac 错误上限
+    // （默认只报 100 个，看不到全量清单）。
+    options.compilerArgs << '-Xlint:none' << '-nowarn'
+    options.compilerArgs << '-Xmaxerrs' << '10000'
+}
+
+tasks.named('test') { failOnNoDiscoveredTests = false }
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
