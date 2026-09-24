@@ -48,7 +48,7 @@ public final class GameplayEvents {
         }
         try {
             ItemStack stack = mc.player.getMainHandItem();
-            if (FoodDefinitionManager.init_ItemList.contains(stack.getItem())) {
+            if (!stack.isEmpty() && FoodDefinitionManager.init_ItemList.contains(stack.getItem())) {
                 AnimationUtils.temp = stack.copy();
                 AnimationUtils.lockedHotbarSlot = mc.player.getInventory().selected;
                 ClientPlayNetworking.send(new AnimationPacket());

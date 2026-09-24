@@ -46,7 +46,7 @@ public class AnimationUtils {
             return;
         }
         boolean usingCustomItem = mc.player.isUsingItem() && mc.player.getUsedItemHand() == InteractionHand.MAIN_HAND &&
-                FoodDefinitionManager.init_ItemList.contains(mc.player.getUseItem().getItem());
+                !mc.player.getUseItem().isEmpty() && FoodDefinitionManager.init_ItemList.contains(mc.player.getUseItem().getItem());
 
         if (usingCustomItem) {
             if (!wasUsingCustomItem) {

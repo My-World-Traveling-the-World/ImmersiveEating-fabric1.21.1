@@ -10,6 +10,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 import java.util.*;
 
@@ -58,11 +59,35 @@ public class FoodDefinitionManager extends SimpleJsonResourceReloadListener
         for (Map.Entry<ResourceLocation, JsonElement> entry : pObject.entrySet()) {
             FoodDefinition definition = GSON.fromJson(entry.getValue(), FoodDefinition.class);
             list.add(definition);
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.parse(definition.getItem()));
-            if (item != null) {
+            ResourceLocation itemId = ResourceLocation.parse(definition.getItem());
+            Item item = BuiltInRegistries.ITEM.get(itemId);
+
+            // ── 移植加固：不能只判 null ──
+            //
+            // 上游写的是 `if (item != null)`，但在 1.21.1 上**这个判断恒为真**：
+            // BuiltInRegistries.ITEM 是 DefaultedRegistry，对未知 id
+            // **返回 Items.AIR 而不是 null**。
+            //
+            // 于是任何解析不到的 id 都会以 AIR 的身份混进 init_ItemList，
+            // 而消费侧全是 `init_ItemList.contains(stack.getItem())`
+            // （GameplayEvents / InputEvents / PunchyConfigMixin）——
+            // **空手时 getItem() 就是 Items.AIR** ⇒ 空手右键 / 按 U
+            // 也会触发吃饭动画。
+            //
+            // 实测：本 mod 自带 18 个定义在 kaleidoscope_cookery 1.4.1.1 里
+            // 全部存在，所以当前不会触发；但玩家换 Kaleidoscope 版本、
+            // 或未装 Kaledoscope 时（定义全部解析失败）就会中招。
+            // 用 getOptional + AIR 双重排除彻底堵住。
+            boolean valid = BuiltInRegistries.ITEM.getOptional(itemId).isPresent()
+                    && item != Items.AIR;
+            if (valid) {
                 init_ItemIdList.add(definition.getItem());
                 init_ItemList.add(item);
+            } else {
+                org.slf4j.LoggerFactory.getLogger("food")
+                        .debug("食物定义对应的物品不存在，已跳过: {}", definition.getItem());
             }
+
             if (definition.getSounds() != null) {
                 soundMappings.computeIfAbsent(definition.getItem(), ignored -> new HashMap<>()).putAll(definition.getSounds());
             }
