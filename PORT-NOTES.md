@@ -6,6 +6,21 @@
 本工程：`D:\云游四海-Mod源码\immersive-eating-fabric`
 产物：`kaleidoscope_immersiveeating-fabric-1.3.1-fabric-1.21.1.jar`（346 KB）
 
+## ★ 我们的开源仓库（2026-09-25 推送）
+
+```
+https://github.com/zyp15666-gif/ImmersiveEating-fabric1.21.1
+```
+
+- 已推送 `main` 分支，远端 HEAD = 本地 HEAD（`0a7cdb8`），共 9 个提交。
+- 入库内容：`src/`（118 文件）+ `tools/` + gradle 包装 + 本文档 + LICENSE/NOTICE，**共 132 文件 / 1.45 MB**。
+- 未入库（`.gitignore` 已覆盖）：`build/`、`libs/`、`.gradle/`、`logs/`、`run/`、`*.txt`。
+  ⚠️ **`libs/` 被忽略** ⇒ 别人 clone 后**无法直接构建**，需自行补上构建依赖的上游成品 jar。
+- ⚠️ **本仓库配了 `--local` 代理**（`http.proxy=http://127.0.0.1:7897`，走 Clash Verge）；
+  不开代理时 push/pull 会失败。取消：`git config --local --unset http.proxy`（https 同理）。
+- ⚠️ 提交作者是 `PlainCraft Local <plaincraft-local@localhost>`（本机 git 全局配置），
+  故 GitHub 上不计入账号贡献图。要改需 rebase 重写历史（会换 commit hash）。
+
 ---
 
 ## 一、这是什么（先厘清一个容易误解的关系）
