@@ -2,7 +2,7 @@
 
 移植日期：2026-09-24
 上游：`https://github.com/MemoryToame/ImmersiveEating` 分支 `neoforge1.21.1`（v1.3.1）
-本地快照：`D:\云游四海-Mod源码\_upstream-immersiveeating`
+本地快照：~~`D:\云游四海-Mod源码\_upstream-immersiveeating`~~（2026-09-25 已删；需要时按上面的上游 URL 重新 clone）
 本工程：`D:\云游四海-Mod源码\immersive-eating-fabric`
 产物：`kaleidoscope_immersiveeating-fabric-1.3.1-fabric-1.21.1.jar`（346 KB）
 
