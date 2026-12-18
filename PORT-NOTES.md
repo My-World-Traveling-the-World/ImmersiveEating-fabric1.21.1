@@ -2,24 +2,17 @@
 
 移植日期：2026-09-24
 上游：`https://github.com/MemoryToame/ImmersiveEating` 分支 `neoforge1.21.1`（v1.3.1）
-本地快照：~~`D:\云游四海-Mod源码\_upstream-immersiveeating`~~（2026-09-25 已删；需要时按上面的上游 URL 重新 clone）
-本工程：`D:\云游四海-Mod源码\immersive-eating-fabric`
-产物：`kaleidoscope_immersiveeating-fabric-1.3.1-fabric-1.21.1.jar`（346 KB）
+产物：`kaleidoscope_immersiveeating-fabric-1.3.1-fabric-1.21.1.jar`
 
-## ★ 我们的开源仓库（2026-09-25 推送）
+## 仓库信息
 
-```
-https://github.com/zyp15666-gif/ImmersiveEating-fabric1.21.1
+```text
+https://github.com/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1
 ```
 
-- 已推送 `main` 分支，远端 HEAD = 本地 HEAD（`0a7cdb8`），共 9 个提交。
-- 入库内容：`src/`（118 文件）+ `tools/` + gradle 包装 + 本文档 + LICENSE/NOTICE，**共 132 文件 / 1.45 MB**。
+- 入库内容：`src/` + `tools/` + Gradle 包装 + 文档 + `LICENSE` / `LICENSE-ASSETS` / `NOTICE`。
 - 未入库（`.gitignore` 已覆盖）：`build/`、`libs/`、`.gradle/`、`logs/`、`run/`、`*.txt`。
-  ⚠️ **`libs/` 被忽略** ⇒ 别人 clone 后**无法直接构建**，需自行补上构建依赖的上游成品 jar。
-- ⚠️ **本仓库配了 `--local` 代理**（`http.proxy=http://127.0.0.1:7897`，走 Clash Verge）；
-  不开代理时 push/pull 会失败。取消：`git config --local --unset http.proxy`（https 同理）。
-- ⚠️ 提交作者是 `PlainCraft Local <plaincraft-local@localhost>`（本机 git 全局配置），
-  故 GitHub 上不计入账号贡献图。要改需 rebase 重写历史（会换 commit hash）。
+  ⚠️ **`libs/` 被忽略** ⇒ 克隆仓库后需按 [README](README.md) 说明自行将依赖 JAR 放入 `libs/` 再构建。
 
 ---
 
@@ -36,7 +29,7 @@ MC          1.21.1                               ← 与整合包同版本
 
 **它不是「联动了森罗物语」，而是森罗物语的官方配套扩展。**
 
-证据：自带数据包里 **19 个食物定义，命名空间全部是 `kaleidoscope_cookery`**：
+证据：自带数据包里 **18 个食物定义，命名空间全部是 `kaleidoscope_cookery`**：
 
 ```json
 { "item": "kaleidoscope_cookery:baozi_plate",
@@ -112,10 +105,10 @@ NeoForge API 面**很集中，只有 28 处 import**，分类如下：
 
 ### 坑 1：CJK 路径让 `fileTree` 静默匹配不到（本次最大坑）
 
-Gradle 依赖一开始写成从整合包实例取 jar：
+Gradle 依赖一开始写成从整合包实例 `mods/` 目录取 jar（路径含中文字符）：
 
 ```groovy
-def instanceMods = file('D:/Minecraft/Plain Craft Launcher 2/.minecraft/versions/【云游四海】WAYFARING/mods')
+def instanceMods = file('<instance>/mods')
 compileOnly files(fileTree(instanceMods) { include 'geckolib-fabric-*.jar' }.files)
 ```
 
@@ -194,19 +187,15 @@ Groovy 解析 settings 文件时把 BOM 当成非法字符。
 
 ---
 
-## 七、构建与部署
+## 七、构建说明
 
 ```bash
-cd D:\云游四海-Mod源码\immersive-eating-fabric
-$env:JAVA_HOME='C:\Program Files\Java\jdk-21'
-.\gradlew.bat build -x test --no-daemon --offline --console=plain
+# 需要 JDK 21；离线构建时确保 libs/ 内已放置所需依赖 JAR
+./gradlew build -x test --no-daemon --offline --console=plain
 ```
 
-**离线构建**（项目要求）：GeckoLib / Punchy 走工程内 `libs/`，不联网。
-
-部署位置（三处 SHA-256 一致：`7BD06DE311B6A200`）：
-- `D:\Minecraft\Plain Craft Launcher 2\.minecraft\versions\【云游四海】WAYFARING\mods\[森罗物语]沉浸式进食 plaincraft-immersive-eating-fabric-1.3.1.jar`
-- `D:\独立mod\MOD跟随更新\森罗物语沉浸式进食\kaleidoscope_immersiveeating-fabric-1.3.1-fabric-1.21.1.jar`
+**离线构建**：GeckoLib / Punchy 走工程内 `libs/`，不联网。
+构建产物位于 `build/libs/kaleidoscope_immersiveeating-fabric-1.3.1-fabric-1.21.1.jar`。
 
 ---
 
