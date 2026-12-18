@@ -1,17 +1,22 @@
+<div align="center">
+
 # 🍖 云游四海 · 万象沉浸式进食
 
 ### Kaleidoscope: ImmersiveEating (Fabric)
 
-[![Version](https://img.shields.io/badge/version-1.3.1--fabric--1.21.1-orange.svg)](gradle.properties)
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-green.svg)](https://www.minecraft.net/)
-[![Fabric Loader](https://img.shields.io/badge/Fabric%20Loader-%3E%3D0.16.0-blue.svg)](https://fabricmc.net/)
-[![Java](https://img.shields.io/badge/Java-21-red.svg)](https://adoptium.net/)
-[![License](https://img.shields.io/badge/License-GPL--3.0%20%2B%20CC%20BY--NC--ND%204.0-lightgrey.svg)](LICENSE)
-[![GitHub Stars](https://img.shields.io/github/stars/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1?style=social)](https://github.com/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1)
-[![GitHub Issues](https://img.shields.io/github/issues/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1)](https://github.com/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1/issues)
+**森罗物语：沉浸式进食（Kaleidoscope: ImmersiveEating）的 Minecraft 1.21.1 Fabric 移植版**——手持菜肴按快捷键或右键即可触发第一人称 GeckoLib 进食动画、关键帧音效、镜头抖动与盘/碗返还。
 
-> **森罗物语：沉浸式进食（Kaleidoscope: ImmersiveEating）的 Minecraft 1.21.1 Fabric 移植版。**
-> 手持菜肴按快捷键或右键即可触发第一人称 GeckoLib 进食动画、关键帧音效、镜头抖动与盘/碗返还。
+[![Version](https://img.shields.io/badge/Version-1.3.1--fabric--1.21.1-orange?style=flat-square)](gradle.properties)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-62b47a?style=flat-square)](https://www.minecraft.net/)
+[![Fabric Loader](https://img.shields.io/badge/Fabric%20Loader-%3E%3D0.16.0-dbd0b4?style=flat-square)](https://fabricmc.net/)
+[![Java](https://img.shields.io/badge/Java-21-orange?style=flat-square)](https://adoptium.net/)
+[![License](https://img.shields.io/badge/License-GPL--3.0%20%2B%20CC%20BY--NC--ND%204.0-lightgrey?style=flat-square)](LICENSE)
+[![GitHub Stars](https://img.shields.io/github/stars/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1?style=flat-square)](https://github.com/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1/stargazers)
+[![GitHub Issues](https://img.shields.io/github/issues/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1?style=flat-square)](https://github.com/My-World-Traveling-the-World/ImmersiveEating-fabric1.21.1/issues)
+
+[项目说明](#-项目说明与上游致谢) · [核心特性](#-核心特性) · [安装与依赖](#-安装与依赖) · [移植说明](PORT-NOTES.md) · [云游四海主页](https://github.com/My-World-Traveling-the-World)
+
+</div>
 
 ---
 
@@ -135,3 +140,12 @@ flowchart LR
 
 - **Java 源代码**：采用 [GNU GPL v3.0](LICENSE) 开源许可。
 - **美术与内容资源**（`src/main/resources/assets/food/geo/`、`animations/`、`textures/`）：版权归 **Immersive_Eating Team** 所有，采用 [CC BY-NC-ND 4.0](LICENSE-ASSETS) 许可（详见 [NOTICE](NOTICE)）。
+---
+
+## 🧩 云游四海生态
+
+本项目属于 **[云游四海（PlainCraft）](https://github.com/My-World-Traveling-the-World)** Minecraft 1.21.1 Fabric 开源模组生态：
+
+- 🌏 **[云游四海组织主页](https://github.com/My-World-Traveling-the-World)** — 全生态 44 个公开模组/组件索引与世界生成架构总览
+- 🔌 **[PlainCraft-Worldgen-API](https://github.com/My-World-Traveling-the-World/PlainCraft-Worldgen-API)** — 公共世界生成与负载协同前置契约（`roadweaver_api`）
+- 🌊 **[Streams-Reflowing](https://github.com/My-World-Traveling-the-World/Streams-Reflowing)** → 🏯 **[PlainCraft-Great-Wall](https://github.com/My-World-Traveling-the-World/PlainCraft-Great-Wall)** → 🛤️ **[Roadweaver-Remastered](https://github.com/My-World-Traveling-the-World/Roadweaver-Remastered)** — 主世界严格串行生成核心三部曲
